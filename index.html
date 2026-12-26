@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Control de Recibo</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi Recibo">
+<meta name="theme-color" content="#0f5c4a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f5c4a'/%3E%3Cpath d='M18 12h28v40l-5-4-4 4-5-4-5 4-4-4-5 4z' fill='%23fff'/%3E%3Cpath d='M25 30l5 5 10-11' fill='none' stroke='%230f5c4a' stroke-width='4'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#eef3ef;--card:#fff;--bar:#e6f1ea;--ink:#16241e;--soft:#54655d;--line:#cbd8d0;--main:#0f5c4a;--onmain:#fff;--ok:#1b6e3c;--okbg:#dff2e5;--mal:#a8231b;--malbg:#fbe4e1;--rev:#7a5000;--revbg:#fbefcf;--inf:#3a5568;--infbg:#e3ecf2;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#101714;--card:#19231f;--bar:#20302a;--ink:#e8f0ec;--soft:#a3b5ac;--line:#35463e;--main:#5cc4a3;--onmain:#0a1c16;--ok:#7fd69c;--okbg:#17382a;--mal:#ff9c92;--malbg:#46201d;--rev:#f0c566;--revbg:#3d300f;--inf:#a9c6da;--infbg:#1d303d;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.w{max-width:760px;margin:0 auto;padding:0 16px}
+header{padding:calc(18px + env(safe-area-inset-top)) 0 8px}
+h1{font-size:26px;margin:0;letter-spacing:-.02em}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:18px 0 8px}
+p{margin:0 0 10px}.soft{color:var(--soft);font-size:14px}
+nav{display:flex;gap:4px;margin:12px 0 16px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--soft);padding:10px 12px;font:inherit;font-weight:600;cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{color:var(--main);border-color:var(--main)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g>.full{grid-column:1/-1}
+@media(max-width:430px){.g{grid-template-columns:1fr}}
+label{display:block;font-size:14px;font-weight:600;min-width:0}label small{font-weight:400;color:var(--soft);display:block;font-size:13px}
+input,select{width:100%;margin-top:4px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+.num,input.m{font-variant-numeric:tabular-nums;text-align:right}
+:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+.b{font:inherit;font-weight:650;border-radius:9px;border:1px solid var(--main);background:var(--main);color:var(--onmain);padding:11px 16px;min-height:46px;cursor:pointer}
+.b.s{background:transparent;color:var(--main)}.b.d{background:transparent;color:var(--mal);border-color:var(--mal)}
+.b:disabled{opacity:.5}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.big{width:100%}
+.drop{display:block;border:2px dashed var(--main);border-radius:12px;padding:22px 16px;text-align:center;cursor:pointer;color:var(--main);font-size:17px}
+.drop:focus-within{outline:3px solid var(--main);outline-offset:2px}.drop input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+.drop.over{background:var(--bar)}
+.msg{border-radius:9px;padding:11px 13px;margin:12px 0;font-size:15px}
+.ok{background:var(--okbg);color:var(--ok)}.mal{background:var(--malbg);color:var(--mal)}.rev{background:var(--revbg);color:var(--rev)}.info{background:var(--infbg);color:var(--inf)}
+.con{border-top:1px solid var(--line)}.con:nth-child(odd){background:var(--bar)}
+.con summary{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px;cursor:pointer;list-style:none;align-items:baseline}
+.con summary::-webkit-details-marker{display:none}
+.con summary b{font-weight:600;overflow-wrap:anywhere}.con summary .t{grid-column:1/-1;font-size:13px;color:var(--soft)}
+.con .ed{padding:4px 10px 14px}.q{color:var(--rev);font-weight:650}
+.verd{border-radius:12px;padding:18px;margin-bottom:16px}.verd strong{font-size:22px;display:block;line-height:1.2;margin-bottom:6px}
+.verd .num{text-align:left;font-size:30px;font-weight:700;letter-spacing:-.02em}
+.chk{border-top:1px solid var(--line);padding:14px 0}.chk:first-child{border:0;padding-top:0}
+.chk .h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.chk .h b{font-size:16px}
+.tag{font-size:13px;font-weight:700;border-radius:6px;padding:3px 8px;white-space:nowrap}
+.cmp{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;margin:6px 0;font-variant-numeric:tabular-nums}
+.chk p{margin:4px 0 0;font-size:15px;color:var(--soft)}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 8px;text-align:left}td:last-child,th:last-child{text-align:right}tbody tr:nth-child(odd){background:var(--bar)}
+td input.m{margin:0;min-height:40px;max-width:170px}
+.hidden{display:none!important}progress{width:100%;accent-color:var(--main)}
+textarea{width:100%;min-height:210px;font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px}
+</style>
+</head>
+<body>
+<div class="w">
+<header><h1>Control de Recibo</h1><p class="soft">Adjuntá el recibo y fijate si pagaron lo que corresponde.</p></header>
+<nav role="tablist"><button role="tab" data-tab="control" aria-selected="true">Controlar</button><button role="tab" data-tab="hist" aria-selected="false">Historial</button><button role="tab" data-tab="esc" aria-selected="false">Escalas</button></nav>
+<main>
+<section id="tab-control">
+ <div class="card"><h2>1. ¿De quién es el recibo?</h2><div id="perfil"></div></div>
+ <div class="card"><h2>2. Adjuntá el recibo</h2>
+  <label class="drop" id="drop"><input type="file" id="file" accept="application/pdf,image/*" multiple><b>Elegir PDF o foto</b><br><span class="soft">El PDF se lee mucho mejor que la foto</span></label>
+  <div id="prog" class="hidden" aria-live="polite"><p id="progt" style="margin-top:12px"></p><progress id="progb" max="1"></progress></div>
+  <div id="filemsg" aria-live="polite"></div>
+  <div class="row" style="margin-top:12px"><button class="b s" id="manual">Cargar a mano</button><button class="b s" id="demo">Ver un ejemplo</button></div>
+  <p class="soft" style="margin:12px 0 0">El recibo se lee en tu teléfono o computadora. No se manda a ningún lado.</p>
+ </div>
+ <div id="lect" class="hidden">
+  <div class="card"><h2>3. Revisá lo que se leyó</h2><div id="lectmsg"></div><div id="datos"></div><h3>Conceptos del recibo</h3><p class="soft">Tocá uno para corregirlo. Si le decís qué es, la app se acuerda para la próxima.</p><div id="cons"></div>
+  <div class="row" style="margin-top:12px"><button class="b s" id="addc">Agregar concepto</button></div></div>
+  <button class="b big" id="go">Controlar recibo</button>
+ </div>
+ <div id="res" style="margin-top:16px" tabindex="-1"></div>
+</section>
+<section id="tab-hist" class="hidden"></section>
+<section id="tab-esc" class="hidden"></section>
+</main>
+<p class="soft">Es un control orientativo, no reemplaza a un contador, un abogado laboral o tu delegado. Cada empresa puede tener acuerdos propios.</p>
+</div>
+<script>
+'use strict';
+/* ================= DATOS: GREMIOS Y ESCALAS ================= */
+const pack=(cats,o)=>{const r={};for(const m in o)r[m]=Object.fromEntries(cats.map((c,i)=>[c,o[m][i]]));return r};
+const CC=['Maestranza A','Maestranza B','Maestranza C','Administrativo A','Administrativo B','Administrativo C','Administrativo D','Administrativo E','Administrativo F','Cajero A','Cajero B','Cajero C','Auxiliar A','Auxiliar B','Auxiliar C','Auxiliar especializado A','Auxiliar especializado B','Vendedor A','Vendedor B','Vendedor C','Vendedor D'];
+const CU=['Ingresante','Operario calificado','Medio oficial','Operario especializado','Operario especializado múltiple','Oficial','Oficial múltiple','Oficial superior CNC','Oficial múltiple superior CNC','Administrativo 1ª','Administrativo 2ª','Administrativo 3ª','Administrativo 4ª','Técnico 1ª','Técnico 2ª','Técnico 3ª','Técnico 4ª','Técnico 5ª','Técnico 6ª','Auxiliar 1ª','Auxiliar 2ª','Auxiliar 3ª'];
+const UO=[4665.41,5054.03,5447.03,5827.06,6160.40,6445.08,6942.35,6942.35,7428.88,901251.29,1000218.13,1154899.99,1261330.39,901251.29,1000372.62,1069235.81,1212900.30,1261379.61,1381074.47,866985.94,943543.99,1073763.49];
+const CS=['Oficial Inspector','Oficial de Primera','Oficial','Medio Oficial','Lavador / Engrasador / Ayudante','Peón','Auxiliar de Primera','Auxiliar de Segunda','Auxiliar de Tercera','Auxiliar de Cuarta','Chofer','Maestranza'];
+const SB=[8891.37,8333.77,7996.62,7629.20,7529.79,7153.25,1666057.58,1527282.83,1443032.24,1304582.50,1457583.85,1309424.10];
+const SN=[535.26,501.69,481.40,459.28,453.29,430.63,100296.67,91942.43,86870.54,78535.87,87746.55,78827.33];
+const CK=['Conductor de primera','Conductor de segunda','Conductor de tercera','Grúa hasta 10 t / Autoelevador','Encargado','Peón','Chofer de blindado','Administrativo de primera'];
+const GREMIOS={
+ comercio:{n:'Empleados de Comercio (CCT 130/75)',unidad:'mes',antig:.01,pres:1/12,div:200,nrAdic:true,sind:.025,sindAf:.045,fuente:'FAECYS, acuerdo octubre a diciembre 2026',
+  sindTxt:'2% del sindicato y 0,5% de FAECYS para todos; 2% más si está afiliado',
+  esc:pack(CC,{'2026-09':[1183900,1187292,1199176,1196632,1201729,1206821,1222103,1234836,1253514,1200875,1206821,1214462,1200875,1209365,1237383,1211067,1226346,1200875,1226349,1234836,1253514],
+  '2026-10':[1208674,1212130,1224241,1221648,1226842,1232030,1247603,1260578,1279610,1225972,1232030,1239817,1225972,1234623,1263173,1236357,1251927,1225972,1251930,1260578,1279610],
+  '2026-11':[1233448,1236969,1249305,1246664,1251955,1257240,1273103,1286320,1305707,1251069,1257240,1265171,1251069,1259881,1288963,1261647,1277508,1251069,1277511,1286320,1305707],
+  '2026-12':[1278222,1281807,1294369,1291680,1297068,1302449,1318603,1332061,1351804,1296165,1302449,1310526,1296165,1305139,1334754,1306938,1323088,1296165,1323091,1332061,1351804]}),
+  nr:{'2026-09':120000,'2026-10':120000,'2026-11':120000,'2026-12':100000},unica:{'2026-10':25000,'2026-11':25000}},
+ smata_fca:{n:'SMATA – Stellantis / FCA (terminal)',unidad:'elige',forma:'hora',catLibre:['CATOPLOG'],antigManual:true,propio:true,sindRem:true,trim:[1,4,7,10],hor:{ini:'06:00',fin:'14:18',com:30,ref:.5},div:200,esc:{},nr:{},fuente:'La escala de la terminal no es pública: se controla con tu valor hora'},
+ smata:{n:'SMATA – Talleres mecánicos (CCT 27/88)',unidad:'mixta',antigManual:true,div:200,fuente:'SMATA–FAATRA, octubre a diciembre 2026',
+  esc:pack(CS,{'2026-10':SB,'2026-11':SB,'2026-12':SB}),nrCat:pack(CS,{'2026-10':SN,'2026-11':SN,'2026-12':SN}),nr:{}},
+ uom:{n:'UOM – Metalúrgicos, Rama 17 (CCT 260/75)',unidad:'mixta',antig:.01,pres:.0833,div:200,sind:0,sindAf:.025,sindTxt:'2,5% para afiliados',fuente:'UOM, acuerdo 2026/2027',
+  esc:pack(CU,{'2026-10':UO,'2026-11':UO,'2026-12':[4852.02,5256.19,5664.91,6060.15,6406.81,6702.88,7220.05,7220.05,7726.04,937301.34,1040226.86,1201095.99,1311783.60,937301.34,1040387.53,1112005.25,1261416.31,1311834.80,1436317.45,901665.38,981285.75,1116714.03]}),nr:{},unica:{'2026-12':40000}},
+ camioneros:{n:'Camioneros (CCT 40/89)',unidad:'mes',antig:.01,div:192,fuente:'Federación de Camioneros, noviembre y diciembre 2026',
+  esc:pack(CK,{'2026-11':[1145293.94,1124884.37,1104454.13,1165712.09,1076414.67,1046010.72,1231336.29,1139719.16],'2026-12':[1163618.64,1142882.52,1122125.40,1184363.48,1093637.30,1062746.89,1251037.67,1157954.67]}),nr:{}},
+ otro:{n:'Otro gremio (cargo los datos yo)',unidad:'elige',propio:true,div:200,antigManual:true,esc:{},nr:{},fuente:'Datos que cargás vos'}
+};
+const TOPES={'2026-11':4861685,'2026-12':4967183.95};
+/* clave: [nombre, columna natural (null = según recibo)] */
+const TIPOS={basico:['Sueldo básico / horas normales','rem'],antig:['Antigüedad',null],pres:['Presentismo / asistencia',null],ex50:['Horas extra 50%',null],ex100:['Horas extra 100%',null],feriado:['Feriado',null],noct:['Nocturnidad',null],refri:['Refrigerio pago','rem'],vac:['Vacaciones',null],lic:['Licencia / enfermedad',null],aus:['Ausencia (se resta)','rem'],nr:['No remunerativo del acuerdo','nr'],unica:['Bono o suma por única vez','nr'],sac:['Aguinaldo',null],retro:['Retroactivo del aumento',null],adic:['Adicional o bono de la empresa',null],jub:['Jubilación','desc'],pami:['Ley 19.032 (PAMI)','desc'],os:['Obra social','desc'],sind:['Sindicato / FAECYS','desc'],gan:['Ganancias','desc'],odesc:['Otro descuento','desc'],otro:['Sin identificar',null]};
+const COLS={rem:'Remunerativo',nr:'No remunerativo',desc:'Descuento'};
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+/* ================= UTILIDADES ================= */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=new Intl.NumberFormat('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const $$$=n=>(n<0?'-':'')+'$\u00a0'+nf.format(Math.abs(n)),n2=n=>n==null||n===''||isNaN(n)?'':nf.format(n);
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+function num(s){if(typeof s==='number')return s;s=String(s??'').replace(/[$\s]/g,'');if(!s)return null;let neg=/^[-(]|-$/.test(s);s=s.replace(/[()\-+%]/g,'');
+ const c=s.lastIndexOf(','),p=s.lastIndexOf('.');
+ if(c>-1&&p>-1)s=c>p?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');
+ else if(c>-1)s=(s.match(/,/g).length>1)?s.replace(/,/g,''):s.replace(',','.');
+ else if(p>-1&&(s.match(/\./g).length>1||/^\d{1,3}\.\d{3}$/.test(s)))s=s.replace(/\./g,'');
+ if(!/^\d*\.?\d+$/.test(s))return null;const v=+s;return neg?-v:v}
+const pn=m=>{const[a,b]=m.split('-');return MES[b-1]+' '+a};
+const per=(m,q)=>(q?q+'ª quincena de ':'')+pn(m);
+const KEY='control-recibo-v1';let mem=null;
+const DEF=()=>({perfiles:[{id:'p1',nombre:'Yo',gremio:'comercio',cat:'',anios:0,jornada:1,afil:false}],sel:'p1',apr:{},hist:[],esc:{}});
+function load(){if(mem)return mem;try{mem=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!mem||!Array.isArray(mem.perfiles)||!mem.perfiles.length)mem=DEF();return mem}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}}
+/* períodos: 2026-11-2 = 2ª quincena de noviembre. En Stellantis: 1ª del 26 al 10, 2ª del 11 al 25 */
+const clave=(m,q)=>m+'-'+(q||'2');
+function ultAum(g,k){const t=GREMIOS[g].trim;if(!t)return null;let[y,m,q]=k.split('-').map(Number);if(q<2)m--;while(!t.includes(m)){m--;if(m<1){m=12;y--}}return y+'-'+String(m).padStart(2,'0')+'-2'}
+function hoyK(){const d=new Date();let y=d.getFullYear(),m=d.getMonth()+1,g=d.getDate(),q=g>=11&&g<=25?2:1;if(g>25&&++m>12){m=1;y++}return y+'-'+String(m).padStart(2,'0')+'-'+q}
+const inicioVal=p=>ultAum(p.gremio,hoyK())||'0000-00-0';
+const vals=p=>(p.valores||=[]).sort((a,b)=>a.desde.localeCompare(b.desde));
+function valorDe(p,m,q){return vals(p).filter(x=>x.desde<=clave(m,q)).at(-1)||null}
+function ponerVal(p,desde,v){const a=vals(p),x=a.find(z=>z.desde===desde);x?x.v=v:a.push({desde,v})}
+const txK=k=>k.startsWith('0000')?'Siempre':per(k.slice(0,7),k.slice(8));
+function migrar(d){for(const p of d.perfiles)if(p.valor!=null){if(!p.valores?.length)ponerVal(p,inicioVal(p),p.valor);delete p.valor}return d}
+const D=migrar(load()),P=()=>D.perfiles.find(p=>p.id===D.sel)||D.perfiles[0];
+const meses=g=>[...new Set([...Object.keys(GREMIOS[g].esc),...Object.keys(D.esc[g]||{})])].sort();
+function escala(g,m,c){const G=GREMIOS[g],x=(D.esc[g]||{})[m];return{bas:x?.cat?.[c]??G.esc[m]?.[c]??null,nr:x?(x.nr??0):(G.nrCat?.[m]?.[c]??G.nr[m]??0),unica:x?(x.unica??0):(G.unica?.[m]??0)}}
+let R=null; /* recibo actual */
+/* ================= PERFIL ================= */
+function esHora(p){const G=GREMIOS[p.gremio];if(G.unidad==='mes')return false;if(G.unidad==='hora')return true;if(G.unidad==='elige')return(p.forma||G.forma||'mes')==='hora';
+ const ms=meses(p.gremio),v=escala(p.gremio,ms[ms.length-1],p.cat).bas;return v!=null&&v<100000}
+const hor=p=>({...GREMIOS[p.gremio].hor,...p.hor});
+function proxAum(p){const t=GREMIOS[p.gremio].trim;let[y,m]=(vals(p).at(-1)?.desde||ultAum(p.gremio,hoyK())).split('-').map(Number);do{if(++m>12){m=1;y++}}while(!t.includes(m));return y+'-'+String(m).padStart(2,'0')+'-2'}
+function pintarPerfil(){const p=P(),G=GREMIOS[p.gremio],cats=Object.keys(Object.values(G.esc)[0]||{}),h=esHora(p);
+ $('#perfil').innerHTML=`<div class="g">
+ <label>Persona<select id="psel">${D.perfiles.map(x=>`<option value="${x.id}"${x.id===p.id?' selected':''}>${esc(x.nombre||'Sin nombre')}</option>`).join('')}<option value="+">+ Agregar persona</option></select></label>
+ <label>Nombre<input data-p="nombre" value="${esc(p.nombre)}"></label>
+ <label class="full">Gremio<select data-p="gremio">${Object.entries(GREMIOS).map(([k,g])=>`<option value="${k}"${k===p.gremio?' selected':''}>${esc(g.n)}</option>`).join('')}</select></label>
+ ${cats.length?`<label class="full">Categoría<small>Figura en el recibo</small><select data-p="cat"><option value="">Elegir…</option>${cats.map(c=>`<option${c===p.cat?' selected':''}>${esc(c)}</option>`).join('')}</select></label>`:''}
+ ${G.catLibre?`<label>Categoría<small>Como figura en el recibo</small><input data-p="cat" list="catl" autocapitalize="characters" autocomplete="off" value="${esc(p.cat)}"><datalist id="catl">${G.catLibre.map(c=>`<option value="${c}">`).join('')}</datalist></label>`:''}
+ ${G.unidad==='elige'?`<label>Tipo de personal<small>Cómo liquidan el sueldo</small><select data-p="forma"><option value="hora"${h?' selected':''}>Jornalizado (por hora)</option><option value="mes"${h?'':' selected'}>Mensualizado (por mes)</option></select></label>`:''}
+ ${G.propio?`<label>${h?'Valor hora':'Sueldo básico'} que corresponde<small>${vals(p).length?(G.trim?'Se paga desde la '+txK(vals(p).at(-1).desde):'El último cargado'):'Según el último acuerdo'}</small><input class="m" inputmode="decimal" data-val value="${n2(vals(p).at(-1)?.v)}"></label>`:''}
+ ${G.antig?`<label>Años de antigüedad<input class="m" inputmode="numeric" data-pn="anios" value="${p.anios||0}"></label>`:`<label>Antigüedad %<small>Dejalo vacío si no la sabés</small><input class="m" inputmode="decimal" data-pn="antPct" value="${p.antPct??''}"></label>`}
+ ${h?'':`<label>Jornada<select data-pn="jornada">${[[1,'Completa'],[.75,'36 hs (75%)'],[.625,'30 hs (62,5%)'],[.5,'24 hs (50%)'],[.41667,'20 hs (41,7%)']].map(([v,t])=>`<option value="${v}"${Math.abs((p.jornada||1)-v)<.001?' selected':''}>${t}</option>`).join('')}</select></label>`}
+ ${G.sindAf?`<label>¿Afiliado al sindicato?<select data-p="afil"><option value="">No</option><option value="1"${p.afil?' selected':''}>Sí</option></select></label>`:`<label>Cuota sindical %<small>Dejalo vacío si no la sabés</small><input class="m" inputmode="decimal" data-pn="sindPct" value="${p.sindPct??''}"></label>`}
+ </div>${G.propio?`<details id="aum" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;padding:8px 0">Aumentos (${vals(p).length} ${vals(p).length===1?'valor cargado':'valores cargados'})</summary><p class="soft">Cada recibo se controla con el valor que regía en su período, así los viejos no se rompen cuando hay un aumento.${G.trim?' En Stellantis rige desde el 1 de enero, abril, julio y octubre, y se paga en la 2ª quincena con el retroactivo. Por eso acá va desde la 2ª quincena.':''}</p>
+ ${vals(p).length?`<table><tbody>${vals(p).map((x,i,a)=>`<tr><td>${esc(txK(x.desde))}</td><td>${$$$(x.v)}${i?`<br><span class="soft">+${nf.format((x.v/a[i-1].v-1)*100)}%</span>`:''}</td><td><button class="b d" data-vd="${esc(x.desde)}" aria-label="Quitar valor de ${esc(txK(x.desde))}">Quitar</button></td></tr>`).join('')}</tbody></table>`:''}
+ <h3>Agregar un aumento</h3><div class="g"><label>Mes<input type="month" id="am" value="${G.trim?proxAum(p).slice(0,7):''}"></label>${h?`<label>Desde la<select id="aq"><option value="1">1ª quincena</option><option value="2" selected>2ª quincena</option></select></label>`:''}<label>Aumento %<small>La app calcula el valor nuevo</small><input class="m" inputmode="decimal" id="ap"></label><label>O el valor nuevo<small>Si ya lo sabés</small><input class="m" inputmode="decimal" id="av"></label></div><button class="b s" id="aadd" style="margin-top:10px">Agregar aumento</button><div id="amsg" aria-live="polite"></div></details>`:''}
+ ${G.hor&&h?`<details style="margin-top:4px"><summary style="cursor:pointer;font-weight:600;padding:8px 0">Mi horario (${esc(hor(p).ini)} a ${esc(hor(p).fin)})</summary><div class="g"><label>Entrada<input type="time" data-ho="ini" value="${esc(hor(p).ini)}"></label><label>Salida<input type="time" data-ho="fin" value="${esc(hor(p).fin)}"></label><label>Comedor antes de la extra<small>Minutos que no cuentan</small><input class="m" inputmode="numeric" data-ho="com" value="${hor(p).com}"></label></div><p class="soft" style="margin-top:10px">Las pausas dentro del turno no se restan: están pagas.</p></details>`:''}${D.perfiles.length>1?'<div style="margin-top:12px"><button class="b d" id="pdel">Borrar esta persona</button></div>':''}`}
+$('#perfil').addEventListener('change',e=>{const t=e.target,p=P();
+ if(t.id==='psel'){if(t.value==='+'){const id='p'+Date.now();D.perfiles.push({id,nombre:'Persona '+(D.perfiles.length+1),gremio:'comercio',cat:'',anios:0,jornada:1});D.sel=id}else D.sel=t.value;R=null;$('#lect').classList.add('hidden');$('#filemsg').innerHTML=''}
+ else if(t.dataset.p){p[t.dataset.p]=t.dataset.p==='afil'?!!t.value:t.value;if(t.dataset.p==='gremio'){p.cat='';delete p.forma;delete p.valores}if(t.dataset.p==='forma')delete p.valores;if(t.dataset.p==='cat'&&GREMIOS[p.gremio].catLibre)p.cat=t.value.trim().toUpperCase()}
+ else if(t.dataset.pn)p[t.dataset.pn]=num(t.value);
+ else if('val' in t.dataset){const v=num(t.value);if(v){const l=vals(p).at(-1)?.desde||'',i=inicioVal(p);ponerVal(p,l>i?l:i,v)}}
+ else if(t.dataset.ho){(p.hor??={})[t.dataset.ho]=t.dataset.ho==='com'?num(t.value)||0:t.value||undefined;if(p.hor[t.dataset.ho]===undefined)delete p.hor[t.dataset.ho]}
+ else if(t.closest('#aum'))return;
+ save();$('#res').innerHTML='';if(!(t.dataset.pn||t.dataset.ho||t.dataset.p==='nombre'||t.dataset.p==='afil'))pintarPerfil();else if(t.dataset.p==='nombre')$('#psel').selectedOptions[0].textContent=t.value;if(R)pintarLectura()});
+$('#perfil').addEventListener('click',e=>{const re=()=>{save();$('#res').innerHTML='';pintarPerfil();$('#aum').open=true;if(R)pintarLectura()};
+ if(e.target.dataset.vd){const p=P();p.valores=vals(p).filter(x=>x.desde!==e.target.dataset.vd);re()}
+ if(e.target.id==='aadd'){const p=P(),m=$('#am').value,k=m&&clave(m,$('#aq')?.value||'2'),pc=num($('#ap').value),v=num($('#av').value),a=k&&vals(p).filter(x=>x.desde<k).at(-1);
+  const er=!m?'Elegí el mes.':!v&&!pc?'Poné el porcentaje o el valor nuevo.':!v&&!a?'Para calcular con porcentaje primero hace falta un valor anterior.':'';if(er){$('#amsg').innerHTML='<div class="msg rev">'+er+'</div>';return}
+  ponerVal(p,k,v||+(a.v*(1+pc/100)).toFixed(2));re()}
+ if(e.target.id==='pdel'&&confirm('¿Borrar a '+P().nombre+' y su historial?')){const id=P().id;D.perfiles=D.perfiles.filter(x=>x.id!==id);D.hist=D.hist.filter(x=>x.pid!==id);delete D.apr[id];D.sel=D.perfiles[0].id;R=null;$('#lect').classList.add('hidden');$('#res').innerHTML='';save();pintarPerfil()}});
+/* ================= LECTURA DEL ARCHIVO ================= */
+const CDN='https://cdn.jsdelivr.net/npm/';
+const js=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('red'))};document.head.append(s)});
+function prog(t,v){$('#prog').classList.toggle('hidden',t==null);if(t!=null){$('#progt').textContent=t;v==null?$('#progb').removeAttribute('value'):$('#progb').value=v}}
+async function pdfjs(){if(!window.pdfjsLib)await js(CDN+'pdfjs-dist@3.11.174/legacy/build/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc=CDN+'pdfjs-dist@3.11.174/legacy/build/pdf.worker.min.js';return pdfjsLib}
+let wk=null;
+async function ocr(canvas){if(!window.Tesseract)await js(CDN+'tesseract.js@5.1.1/dist/tesseract.min.js');
+ if(!wk){wk=await Tesseract.createWorker('spa',1,{workerPath:CDN+'tesseract.js@5.1.1/dist/worker.min.js',corePath:CDN+'tesseract.js-core@5.1.1',langPath:CDN+'@tesseract.js-data/spa/4.0.0_best_int',logger:m=>prog(m.status==='recognizing text'?'Leyendo la foto…':'Preparando el lector (la primera vez tarda más)…',m.progress)});await wk.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'})}
+ const{data}=await wk.recognize(canvas);
+ return (data.lines||[]).map(l=>l.words.flatMap(w=>{const c=(w.bbox.x1-w.bbox.x0)/w.text.length;return[...w.text.matchAll(/[^|\[\]]+/g)].map(m=>({t:m[0],x0:w.bbox.x0+m.index*c,x1:w.bbox.x0+(m.index+m[0].length)*c}))}))}
+function prep(src,w,h){const k=Math.min(3,Math.max(2200/w,.2)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0,c.width,c.height);
+ const im=x.getImageData(0,0,c.width,c.height),d=im.data,H=new Uint32Array(256);for(let i=0;i<d.length;i+=4){const g=(d[i]*299+d[i+1]*587+d[i+2]*114)/1000|0;d[i]=g;H[g]++}
+ const T=d.length/4;let a=0,lo=0,hi=255;while(a<T*.02)a+=H[lo++];a=0;while(a<T*.3)a+=H[hi--];if(hi-lo<40){lo=0;hi=255}
+ for(let i=0;i<d.length;i+=4)d[i]=d[i+1]=d[i+2]=Math.max(0,Math.min(255,(d[i]-lo)*255/(hi-lo)));x.putImageData(im,0,0);return c}
+async function leerImg(f){const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();return await ocr(prep(i,i.naturalWidth,i.naturalHeight))}finally{URL.revokeObjectURL(u)}}
+async function leerPdf(f){const L=await pdfjs(),doc=await L.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false}).promise,out=[];
+ for(let n=1;n<=Math.min(doc.numPages,6);n++){prog('Leyendo página '+n+'…');const pg=await doc.getPage(n),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent();let ws=[];
+  for(const it of tc.items){if(!it.str.trim())continue;const t=L.Util.transform(vp.transform,it.transform),x=t[4],y=t[5],cw=it.width/it.str.length;for(const m of it.str.matchAll(/\S+/g))ws.push({t:m[0],x0:x+m.index*cw,x1:x+(m.index+m[0].length)*cw,y,h:Math.hypot(t[2],t[3])||8})}
+  if(ws.reduce((a,w)=>a+w.t.length,0)<60){const v=pg.getViewport({scale:2200/vp.width}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;out.push(await ocr(prep(c,c.width,c.height)));continue}
+  ws.sort((a,b)=>a.y-b.y||a.x0-b.x0);const ls=[];for(const w of ws){const l=ls[ls.length-1];if(l&&Math.abs(w.y-l.y)<w.h*.45)l.w.push(w);else ls.push({y:w.y,w:[w]})}
+  out.push(ls.map(l=>l.w.sort((a,b)=>a.x0-b.x0)))}
+ return out}
+/* ================= INTERPRETAR ================= */
+const RAMT=/^[-(]?\$?-?(\d{1,3}([.,]\d{3})+|\d+)[.,]\d{2}\)?-?$/,RNUM=/^[-(]?\$?\d[\d.,]*%?\)?-?$/,UNI=/^(hs?|hrs?|dias?|d|\$|%|-|x|u|un)\.?$/i;
+function clasif(n){const s=norm(n).replace(/[.\-_/]/g,' ').replace(/\s+/g,' '),t=r=>r.test(s);
+ if(t(/jubilac|sipa|sijp|24241|24 241/))return'jub';if(t(/19032|19 032|inssjp|pami|\bley 19\b/))return'pami';
+ if(t(/obra soc|osecac|\bo s\b|\bo soc\b|anssal|23660/)&&!t(/adherente|voluntari/))return'os';
+ if(t(/faecys|sindic|\bsec\b|smata|\buom|cuota gremial|solidari|art 10[01]|\bagec\b|aporte gremial/))return'sind';
+ if(t(/ganancia|4ta cat|rg 4003/))return'gan';
+ if(t(/anticipo|adelanto|embargo|prestamo|seguro|sepelio|mutual|adherente|retencion|descuento|tarjeta|cuota alim/))return'odesc';
+ if(t(/\bsac\b|aguinaldo/))return'sac';if(t(/retroact|\bretro\b/))return'retro';
+ if(t(/(extra|suplement).*100|100 ?%.*extra|\b(he|hs|hrs|horas) (al )?100/))return'ex100';if(t(/(extra|suplement).*50|50 ?%.*extra|\b(he|hs|hrs|horas) (al )?50/))return'ex50';
+ if(t(/unica vez|extraordinari|gratificac/))return'unica';
+ const nr=t(/no rem|n rem|\bnr\b|\bn r\b|acuerdo|recomposicion/);
+ if(t(/antig/))return'antig';if(t(/presentis|asistencia|puntualidad|\bart 40\b/))return'pres';
+ if(t(/ausen|inasist|suspension|llegada tarde/))return'aus';
+ if(nr)return'nr';
+ if(t(/vacacion/))return'vac';if(t(/licencia|enfermedad|accidente|\bart\b|maternidad|examen/))return'lic';if(t(/feriado/))return'feriado';if(t(/noctur/))return'noct';if(t(/refrig/))return'refri';
+ if(t(/basico|sueldo|jornal|hs normal|hrs normal|horas normal|normales|dias trab|horas trab|\bhaber mensual/)&&!t(/adicional/))return'basico';
+ if(t(/adic|bono|premio|plus|a cuenta|comision|viatico|falla|quebranto|incentivo|produc|cont ext|dif /))return'adic';
+ return'otro'}
+const esNR=n=>/no rem|n\/r|\bnr\b|no\s*rem|acuerdo|recomposicion/.test(norm(n).replace(/\./g,' '));
+function lineaTxt(l){return l.map(w=>w.t).join(' ')}
+function buscarCols(l){/* encabezados de columnas con su posición */
+ let s='',map=[];for(const w of l){if(s){s+=' ';map.push(w.x0)}const n=norm(w.t);for(let i=0;i<n.length;i++){s+=n[i];map.push(w.x0+(w.x1-w.x0)*(i+.5)/n.length)}}
+ const r={},pr=(k,re)=>{const m=re.exec(s);if(m&&r[k]==null){r[k]=(map[m.index]+map[m.index+m[0].length-1])/2;s=s.slice(0,m.index)+'~'.repeat(m[0].length)+s.slice(m.index+m[0].length)}};
+ pr('nr',/(hab\w*\.? )?(no ?-?rem\w*\.?|sin (aportes?|desc\w*)|s\/ ?(desc\w*|ap\w*)|exent\w*)/);pr('desc',/deduc\w*|retenc\w*|descuentos?/);pr('rem',/(hab\w*\.? )?(remun\w*\.?|con (aportes?|desc\w*)|c\/ ?(desc\w*|ap\w*))|haberes/);return r}
+const FECHA=/^\W*\d{1,2}[.\/-]\d{1,2}[.\/-]\d{4}\W*$|^\d{1,2}[\/-]\d{1,2}[\/-]\d{2}$|^\W*\d{1,2}:\d{2}(:\d{2})?\W*$/,TC={HCA:'rem',HSA:'nr',DTO:'desc'};
+/* título de la tabla de conceptos (no el cuadro de Ganancias ni el banco de horas) */
+function esCab(l){const s=norm(lineaTxt(l));if(l.some(w=>RAMT.test(w.t))||/impuest|gananc|acumulad/.test(s))return false;
+ return Object.keys(buscarCols(l)).length>=2||/concepto|denominac|descripcion|detalle/.test(s)&&/importe|haberes|remun|descuento/.test(s)}
+function interpretar(pags,p){const crudo=pags.flat();pags=pags.map(g=>g.map(l=>l.filter(w=>!FECHA.test(w.t))).filter(l=>l.length));const cs=[],tot={},txt=crudo.map(lineaTxt);let col=null;
+ for(const pag of pags){let dentro=false,c={},hayCab=pag.some(esCab);if(col)c=col;
+  for(const l of pag){const s=norm(lineaTxt(l)),am=l.filter(w=>RAMT.test(w.t));
+   if(!am.length){const k=buscarCols(l);if(/impuesto a las gananc/.test(s))dentro=false;else if(esCab(l)){c={...c,...k};col=c;dentro=true}else if(dentro&&k.nr!=null&&c.nr==null)c.nr=k.nr;continue}
+   const v=am.map(w=>num(w.t)).filter(x=>x!=null);
+   if(/\bneto\b|a cobrar/.test(s)){if(tot.neto==null||/neto/.test(s))tot.neto=v[v.length-1];if(!/total(es)?\b.*\d.*neto/.test(s)){dentro=false;continue}}
+   if(/^\W*(sub)?\s?total/.test(s)||/\btotal(es)?\b/.test(s)){for(const w of am){const x=num(w.t),k=cerca(w,c);if(k&&am.length>1&&tot[k]==null)tot[k]=x}
+     if(am.length===1){const k=/desc|deduc|retenc/.test(s)?'desc':/no rem|sin ap|s\/ ?d|exent/.test(s)?'nr':/rem|con ap|haber/.test(s)?'rem':null;if(k&&tot[k]==null)tot[k]=v[0]}dentro=false;continue}
+   if(hayCab&&!dentro)continue;
+   /* partir la línea en conceptos */
+   let nom=[],ns=[],hay=false;const cerrar=()=>{if(hay&&nom.length)agregar(nom,ns,c);nom=[];ns=[];hay=false};
+   for(const w of l){const es=RNUM.test(w.t);if(es){ns.push(w);if(RAMT.test(w.t))hay=true}
+    else if(UNI.test(w.t)&&ns.length)continue;
+    else{if(hay&&/[a-zñ]{2}/i.test(w.t))cerrar();else if(ns.length&&!hay){nom.push(...ns.map(x=>x.t));ns=[]}if(!/^[|\[\]_—–:;'"`~.]+$/.test(w.t))nom.push(w.t)}}
+   cerrar()}}
+ function cerca(w,c){let b=null,d=1e9;for(const k in c){const x=Math.min(Math.abs(w.x1-c[k]),Math.abs((w.x0+w.x1)/2-c[k]));if(x<d){d=x;b=k}}return b}
+ function agregar(nm,ns,c){let cod='';if(/^\/?\d{2,6}$/.test(nm[0])&&nm.length>1){cod=nm[0];nm=nm.slice(1)}
+  const tc=TC[nm[0].toUpperCase().replace(/^[IL1](?=...$)/,'')];if(tc&&nm.length>1)nm=nm.slice(1);
+  let n=nm.join(' ').trim();if(!/[a-zñ]{2}/i.test(n))return;
+  const pct=ns.filter(w=>/%/.test(w.t)),vals=ns.filter(w=>!/%/.test(w.t));if(pct.length&&/extra|suplem|h\.?e/i.test(n))n+=' '+pct[0].t;
+  if(/\bley$/i.test(n)&&vals.length>1&&/^19[.,]?032/.test(vals[0].t)){n+=' 19.032';vals.shift()}
+  if(/\bart\.?$/i.test(n)&&vals.length>1&&/^\d{2,3}$/.test(vals[0].t))n+=' '+vals.shift().t;
+  const ult=vals[vals.length-1];if(!ult)return;const imp=num(ult.t);if(!imp)return;
+  if(!hayCabG&&!cod&&clasif(n)==='otro')return;if(/cuil|cuit|legajo|domicilio|son pesos|banco|cbu|bruto|deposit/.test(norm(n)))return;
+  const q=vals.length>1?num(vals[0].t):null,key=norm(n),ap=(D.apr[p.id]||{})[key];
+  let tipo=ap?.tipo||clasif(n),cl=ap?.col||tc||TIPOS[tipo][1];if(!cl){const k=tipo==='otro'?c:Object.fromEntries(Object.entries(c).filter(e=>e[0]!=='desc'));cl=esNR(n)?'nr':(cerca(ult,k)||'rem')}if(tipo==='otro'&&cl==='desc')tipo='odesc';
+  if(tipo==='adic'&&esNR(n))cl='nr';
+  cs.push({n,cod,q,u:vals.length>2?num(vals[1].t):null,imp:tipo==='aus'&&cl==='rem'?-Math.abs(imp):imp,tipo,col:cl})}
+ /* duplicado del mismo recibo (original + copia) */
+ const vis=new Set(),uni=cs.filter(c=>{const k=norm(c.n)+'|'+c.imp+'|'+c.q;if(vis.has(k))return false;vis.add(k);return true});
+ const falta=a=>tot.neto==null?0:Math.abs(neto(a)-tot.neto),fin=falta(cs)<falta(uni)-1?cs:uni;
+ return{cs:fin,tot,...cabecera(txt,p)}}
+let hayCabG=false;
+const suma=(a,c)=>a.filter(x=>x.col===c).reduce((s,x)=>s+(+x.imp||0),0),neto=a=>suma(a,'rem')+suma(a,'nr')-suma(a,'desc');
+const hm=t=>{const[a,b]=t.split(':').map(Number);return a*60+b};
+function fichadas(txt){const o=[];for(const t of txt)for(const m of t.matchAll(/(\d{2})[.\/-](\d{2})[.\/-](20\d\d)\D{1,4}(\d{1,2}:\d{2})(?::\d{2})?\D{1,4}(\d{1,2}:\d{2})/g)){const f=m[3]+'-'+m[2]+'-'+m[1];if(!o.some(x=>x.f===f))o.push({f,e:m[4].padStart(5,'0'),s:m[5].padStart(5,'0')})}return o.sort((a,b)=>a.f.localeCompare(b.f))}
+const MODO={corrido:'Extra de corrido',comedor:'Extra después del comedor',banco:'Devolví horas',no:'No trabajé de más'};
+/* horas de un día según el horario; las medias horas se cuentan completas */
+function dia(d,p){const H=hor(p),i=hm(H.ini),f=hm(H.fin),e=hm(d.e),s=hm(d.s),w=new Date(d.f+'T12:00').getDay(),fl=x=>Math.floor((x+3)/30)/2,o={w,n:0,e50:0,e100:0,tarde:0};
+ if(w===0||w===6){const a=Math.max(e<=i+5?i:e,0),c=w===6?780:0;o.e50=w===6?fl(Math.max(0,Math.min(s,c)-a)):0;o.e100=fl(Math.max(0,s-Math.max(a,c)));return o}
+ o.n=+((Math.min(s>=f-5?f:s,f)-(e<=i+5?i:e))/60).toFixed(2);const x=s-f;if(x>=27){o.tarde=x;const co=fl(x),cm=fl(x-H.com),res=v=>{const r=v%60;return v<27?99:Math.min(r,60-r)};
+  o.sug=res(x-H.com)<res(x)?'comedor':'corrido';o.m=d.m||o.sug;o.e50=o.m==='corrido'?co:o.m==='comedor'?Math.max(0,cm):0}
+ return o}
+/* días hábiles de la quincena sin fichada */
+function sinFichar(R){if(!R.qui)return[];const[y,m]=R.mes.split('-').map(Number),a=R.qui==='1'?new Date(y,m-2,26,12):new Date(y,m-1,11,12),b=R.qui==='1'?new Date(y,m-1,10,13):new Date(y,m-1,25,13),o=[];
+ for(;a<=b;a.setDate(a.getDate()+1)){const f=a.getFullYear()+'-'+String(a.getMonth()+1).padStart(2,'0')+'-'+String(a.getDate()).padStart(2,'0');if(a.getDay()%6&&!R.pres.some(x=>x.f===f))o.push(f)}return o}
+const fd=f=>['dom','lun','mar','mié','jue','vie','sáb'][new Date(f+'T12:00').getDay()]+' '+f.slice(8)+'/'+f.slice(5,7);
+function cabecera(txt,p){const T=txt.map(norm),r={mes:null};let best=0;r.pres=GREMIOS[p.gremio].hor?fichadas(txt):[];
+ for(const t of T){const m=/saldo total horas a compensar\D*(-?[\d.]+,\d{2}-?)/.exec(t);if(m)r.banco=num(m[1])}
+ for(const t of T){const m=/(?:^|\s)([12])\s?q\b/.exec(t)||/\b(1|2|primera|segunda|1ra|1era|2da)\s*[°ºª.]?\s*(?:da|ra|era)?\s*(?:quinc|qna)/.exec(t)||/(?:quincena|quinc\.?|qna\.?)\s*(?:n[°ºo]\s*)?[:\-]?\s*([12])\b(?!\s*[\/-]\s*\d)/.exec(t);if(m){r.qui=/^(1|p)/.test(m[1])?'1':'2';break}}
+ const M=/\b(ene|feb|mar|abr|may|jun|jul|ago|sep|set|oct|nov|dic)[a-z]*\.?\s*(?:de|del|\/|-)?\s*(20\d\d|\d\d)\b/g,N=/\b(0?[1-9]|1[0-2])\s*[\/-]\s*(20\d\d)\b/g,ab=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+ T.forEach((s,i)=>{const prev=T[i-1]||'',ctx=/period|liquid|mes\b|mensual|quincena|haberes/.test(s)?4:/period|liquid/.test(prev)?3:1,mal=/ingreso|antig|nacim|deposit|pago|cct|acuerdo|aporte/.test(s)&&!/period|liquid/.test(s)?-3:0;
+  for(const m of s.matchAll(M)){let k=ab.indexOf(m[1]==='set'?'sep':m[1]),y=m[2].length===2?'20'+m[2]:m[2],sc=ctx+mal+1;if(sc>best&&y>='2015'&&y<='2040'){best=sc;r.mes=y+'-'+String(k+1).padStart(2,'0')}}
+  for(const m of s.matchAll(N)){if(/\d\s*[\/-]\s*$/.test(s.slice(0,m.index)))continue;const sc=ctx+mal;if(sc>best&&m[2]>='2015'&&m[2]<='2040'){best=sc;r.mes=m[2]+'-'+m[1].padStart(2,'0')}}});
+ for(let i=0;i<T.length;i++)if(/ingreso/.test(T[i])){const m=/(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4}|\d{2})\b/.exec(T[i].slice(T[i].indexOf('ingreso')))||/(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4}|\d{2})\b/.exec(T[i+1]||'');if(m){r.ing=(m[3].length===2?(+m[3]>50?'19':'20')+m[3]:m[3])+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');break}}
+ const G=GREMIOS[p.gremio],cats=Object.keys(Object.values(G.esc)[0]||{}).sort((a,b)=>b.length-a.length),J=' '+T.join(' ').replace(/["“”'.]/g,' ').replace(/\s+/g,' ')+' ';
+ if(p.gremio==='comercio'){const m=/\b(maestranza|administ\w*|adm|cajer\w*|vended\w*|vend|aux\w*(?: esp\w*)?)(?: y servicios)?(?: cat\w*)? ?-? ?([a-f])\b(?! ?\d)/.exec(J);if(m){const x=m[1],b=/^maes/.test(x)?'Maestranza':/^adm/.test(x)?'Administrativo':/^caj/.test(x)?'Cajero':/^vend/.test(x)?'Vendedor':/esp/.test(x)?'Auxiliar especializado':'Auxiliar',c=b+' '+m[2].toUpperCase();if(cats.includes(c))r.cat=c}}
+ else if(G.catLibre){const m=/categor\w*\s*[:.-]\s*([a-z][a-z0-9]{2,})/.exec(T.join('\n'));r.cat=(G.catLibre.find(c=>J.includes(norm(c)))||m?.[1]||'').toUpperCase()||undefined}
+ else r.cat=cats.find(c=>c.length>5&&J.includes(' '+norm(c)+' '));
+ return r}
+async function archivos(fs){if(!fs.length)return;$('#res').innerHTML='';$('#filemsg').innerHTML='';$('#file').disabled=true;
+ try{let pags=[],foto=false;for(const f of fs){prog('Abriendo '+f.name+'…');if(f.type==='application/pdf'||/\.pdf$/i.test(f.name))pags.push(...await leerPdf(f));else{foto=true;pags.push(await leerImg(f))}}
+  hayCabG=pags.some(p=>p.some(esCab));
+  const p=P(),r=interpretar(pags,p),av=[];
+  if(r.cat&&r.cat!==p.cat){if(!p.cat){p.cat=r.cat;av.push('Categoría leída del recibo: <b>'+esc(r.cat)+'</b>.')}else av.push('Ojo: el recibo parece decir <b>'+esc(r.cat)+'</b> y elegiste '+esc(p.cat)+'.')}
+  if(r.ing&&r.mes&&GREMIOS[p.gremio].antig){let[y,m,d]=r.ing.split('-').map(Number),[Y,Mm]=r.mes.split('-').map(Number),a=Y-y-(Mm<m?1:0);if(a>=0&&a<60&&a!==p.anios){p.anios=a;av.push('Antigüedad según la fecha de ingreso ('+[d,m,y].join('/')+'): <b>'+a+' años</b>.')}}
+  save();pintarPerfil();R={mes:r.mes||meses(p.gremio).at(-1)||new Date().toISOString().slice(0,7),mesLeido:!!r.mes,qui:esHora(p)?r.qui||'':'',quiLeida:!!r.qui,cs:r.cs,tot:r.tot,foto,pres:r.pres,banco:r.banco,hs:{},av};
+  if(!r.cs.length)$('#filemsg').innerHTML='<div class="msg rev">No pude reconocer los conceptos. Probá con el PDF original o con una foto más derecha y con buena luz, o cargalos a mano.</div>';
+  mostrarLect()}
+ catch(e){console.error(e);const m=e&&e.name==='PasswordException'?'El PDF tiene contraseña. Abrilo, guardalo sin contraseña y volvé a adjuntarlo.':e&&e.message==='red'?'No se pudo descargar el lector. Fijate la conexión a internet y probá de nuevo.':'No pude leer el archivo. Probá con otro formato (PDF o foto JPG) o cargá los datos a mano.';$('#filemsg').innerHTML='<div class="msg mal">'+m+'</div>'}
+ finally{prog(null);$('#file').disabled=false;$('#file').value=''}}
+$('#file').onchange=e=>archivos([...e.target.files]);
+['dragover','dragleave','drop'].forEach(v=>$('#drop').addEventListener(v,e=>{e.preventDefault();$('#drop').classList.toggle('over',v==='dragover');if(v==='drop')archivos([...e.dataTransfer.files])}));
+/* ================= REVISAR LECTURA ================= */
+function mostrarLect(){$('#lect').classList.remove('hidden');pintarLectura();$('#lect').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+const cuadra=()=>R.tot.neto==null?null:Math.abs(neto(R.cs)-R.tot.neto)<=2;
+function avisoLect(){const q=cuadra(),sin=R.cs.filter(c=>c.tipo==='otro').length;
+ $('#lectmsg').innerHTML=R.av.map(a=>`<div class="msg info">${a}</div>`).join('')+(q===true?'<div class="msg ok">La lectura cierra: los conceptos suman justo el neto del recibo.</div>':q===false?`<div class="msg rev">Los conceptos suman ${$$$(neto(R.cs))} y el neto del recibo es ${$$$(R.tot.neto)}. Falta alguno o hay un número mal leído: corregilo antes de controlar.</div>`:'<div class="msg info">Cargá abajo el neto que figura en el recibo, así compruebo que no falte ningún concepto.</div>')+(sin?`<div class="msg rev">Hay ${sin} ${sin>1?'conceptos':'concepto'} sin identificar. Tocalo y decime qué es.</div>`:'')}
+function pintarLectura(){const p=P(),h=esHora(p),e=escala(p.gremio,R.mes,p.cat),G=GREMIOS[p.gremio],sac=R.cs.some(c=>c.tipo==='sac');avisoLect();
+ $('#datos').innerHTML=`<div class="g"><label>Mes liquidado${R.mesLeido?'':'<small>No lo pude leer, elegilo</small>'}<input type="month" id="fmes" value="${R.mes}"></label>
+ ${h?`<label>Período<small>${R.quiLeida?'Leído del recibo':'Elegí la quincena'}</small><select id="fqui"><option value="">Mes completo</option><option value="1"${R.qui==='1'?' selected':''}>1ª quincena</option><option value="2"${R.qui==='2'?' selected':''}>2ª quincena</option></select></label>`:''}
+ <label>Neto que dice el recibo<input class="m" inputmode="decimal" data-r="neto" value="${n2(R.tot.neto)}"></label>
+ ${!G.propio&&p.cat&&e.bas==null?`<div class="msg rev full" style="margin:0">No tengo la escala de ${pn(R.mes)}. Cargala en la pestaña Escalas para controlar el básico.</div>`:''}
+ ${sac?`<label>Mejor sueldo bruto del semestre<small>${h?'El mes entero: sumá las dos quincenas, sin aguinaldo':'Sin contar el aguinaldo'}</small><input class="m" inputmode="decimal" data-r="mejor" value="${n2(R.tot.mejor??mejorHist(p))}"></label><label>Meses trabajados en el semestre<input class="m" inputmode="numeric" data-r="msac" value="${R.tot.msac??6}"></label>`:''}</div>
+ ${h&&R.pres?.length?`<h3>Días fichados (${R.pres.length})</h3><p class="soft">Si un día te quedaste de más, elegí cómo fue.</p><table><tbody>${R.pres.map((d,i)=>{const o=dia(d,p);return`<tr><td>${fd(d.f)}<br><span class="soft" style="white-space:nowrap">${d.e} a ${d.s}</span></td><td>${o.tarde?`<select data-fi="${i}" aria-label="Qué hiciste el ${fd(d.f)}">${Object.entries(MODO).map(([k,v])=>`<option value="${k}"${k===o.m?' selected':''}>${v}</option>`).join('')}</select>`:[o.n&&nf.format(o.n)+' hs',o.e50&&nf.format(o.e50)+' al 50%',o.e100&&nf.format(o.e100)+' al 100%'].filter(Boolean).join('<br>')}</td></tr>`}).join('')}</tbody></table>`:''}
+ <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600;padding:8px 0">Comparar con mis horas (opcional)</summary><div class="g">${[['n','Horas normales'],['e50','Extras al 50%'],['e100','Extras al 100%']].filter(x=>h||x[0]!=='n').map(([k,t])=>`<label>${t}<input class="m" inputmode="decimal" data-h="${k}" value="${n2(R.hs[k])}"></label>`).join('')}</div></details>`;
+ $('#cons').innerHTML=R.cs.map((c,i)=>`<details class="con" data-i="${i}"${c.abre?' open':''}><summary><b>${esc(c.n||'Concepto nuevo')}</b><span class="num">${c.col==='desc'?'−':''}${$$$(+c.imp||0)}</span><span class="t">${c.tipo==='otro'?'<span class="q">¿Qué es esto?</span>':esc(TIPOS[c.tipo][0])} · ${COLS[c.col]}${c.q?' · cantidad '+n2(c.q):''}</span></summary><div class="ed"><div class="g">
+ <label class="full">Nombre<input data-c="n" value="${esc(c.n)}"></label><label>Qué es<select data-c="tipo">${Object.entries(TIPOS).map(([k,v])=>`<option value="${k}"${k===c.tipo?' selected':''}>${v[0]}</option>`).join('')}</select></label>
+ <label>Columna<select data-c="col">${Object.entries(COLS).map(([k,v])=>`<option value="${k}"${k===c.col?' selected':''}>${v}</option>`).join('')}</select></label>
+ <label>Cantidad<input class="m" inputmode="decimal" data-c="q" value="${n2(c.q)}"></label><label>Importe<input class="m" inputmode="decimal" data-c="imp" value="${n2(c.imp)}"></label></div>
+ <div style="margin-top:10px"><button class="b d" data-del="${i}">Quitar</button></div></div></details>`).join('')||'<p class="soft">Todavía no hay conceptos.</p>'}
+$('#datos').addEventListener('change',e=>{const t=e.target;if(t.id==='fmes'){if(t.value)R.mes=t.value;R.mesLeido=true;pintarLectura()}else if(t.dataset.fi){R.pres[t.dataset.fi].m=t.value;pintarLectura()}else if(t.id==='fqui'){R.qui=t.value;pintarLectura()}else if(t.dataset.r)R.tot[t.dataset.r]=num(t.value);else if(t.dataset.h)R.hs[t.dataset.h]=num(t.value);avisoLect();$('#res').innerHTML=''});
+$('#cons').addEventListener('change',e=>{const t=e.target,k=t.dataset.c;if(!k)return;const c=R.cs[t.closest('.con').dataset.i];c[k]=k==='q'||k==='imp'?num(t.value):t.value;
+ if(k==='tipo'&&TIPOS[c.tipo][1])c.col=TIPOS[c.tipo][1];if((k==='tipo'||k==='imp')&&c.tipo==='aus'&&c.imp>0)c.imp=-c.imp;
+ if((k==='tipo'||k==='col')&&c.n){const a=D.apr[P().id]??={};a[norm(c.n)]={tipo:c.tipo,col:c.col};save()}
+ R.cs.forEach(x=>x.abre=false);c.abre=true;$('#res').innerHTML='';pintarLectura()});
+$('#cons').addEventListener('click',e=>{const i=e.target.dataset.del;if(i!=null){R.cs.splice(+i,1);$('#res').innerHTML='';pintarLectura()}});
+$('#addc').onclick=()=>{R.cs.forEach(x=>x.abre=false);R.cs.push({n:'',q:null,imp:0,tipo:'otro',col:'rem',abre:true});pintarLectura()};
+$('#manual').onclick=()=>{const p=P(),h=esHora(p);$('#filemsg').innerHTML='';$('#res').innerHTML='';R={mes:meses(p.gremio).at(-1)||new Date().toISOString().slice(0,7),mesLeido:true,tot:{},hs:{},av:[],cs:[[h?'Horas normales':'Sueldo básico','basico'],['Antigüedad','antig'],...(GREMIOS[p.gremio].pres?[['Presentismo','pres']]:[]),['No remunerativo','nr'],['Jubilación','jub'],['Ley 19.032','pami'],['Obra social','os'],['Sindicato','sind']].map(([n,tipo])=>({n,tipo,q:null,imp:0,col:TIPOS[tipo][1]||'rem'}))};mostrarLect()};
+$('#demo').onclick=()=>{let p=D.perfiles.find(x=>x.demo);if(!p){p={id:'demo',demo:1,nombre:'Ejemplo',gremio:'comercio',cat:'Administrativo B',anios:5,jornada:1};D.perfiles.push(p)}D.sel=p.id;save();pintarPerfil();$('#filemsg').innerHTML='';$('#res').innerHTML='';
+ const f=(n,tipo,col,imp,q)=>({n,tipo,col,imp,q:q??null});R={mes:'2026-12',mesLeido:true,hs:{},av:['Datos inventados, con errores a propósito.'],tot:{},cs:[f('Sueldo básico','basico','rem',1297068,30),f('Antigüedad','antig','rem',38912.04,3),f('Presentismo art. 40','pres','rem',111331.67),f('Acuerdo no remunerativo','nr','nr',113750),f('Jubilación','jub','desc',159204.29,11),f('Ley 19.032','pami','desc',43419.35,3),f('Obra social','os','desc',62442.47,4),f('Sindicato 2%','sind','desc',31221.23,2),f('FAECYS 0,5%','sind','desc',7805.31,.5)]};R.tot.neto=+neto(R.cs).toFixed(2);mostrarLect()};
+/* ================= CONTROL ================= */
+const esBas=()=>R.cs.some(c=>c.tipo==='basico'&&+c.imp);
+/* mismo recibo = misma persona, mes, quincena y clase (sueldo o solo aguinaldo) */
+const mismo=(h,p)=>h.pid===p.id&&h.mes===R.mes&&(h.qui||'')===(R.qui||'')&&(h.bas??true)===esBas();
+function mesesBrutos(p){const[y,m]=R.mes.split('-').map(Number),s=m<=6?0:6,o={},ad=(k,b,q)=>{const x=o[k]??={b:0,q:new Set()};x.b+=b;x.q.add(q||'')};
+ for(const h of D.hist)if(h.pid===p.id&&+h.mes.slice(0,4)===y&&+h.mes.slice(5)>s&&+h.mes.slice(5)<=s+6&&!mismo(h,p))ad(h.mes,h.bruto,h.qui);
+ const b=brutoSinSac();if(b)ad(R.mes,b,R.qui);return o}
+const completo=x=>x.q.has('')||x.q.has('1')&&x.q.has('2');
+/* con quincenas solo sirve un mes que tenga las dos cargadas */
+function mejorHist(p){if(!R)return null;const v=Object.values(mesesBrutos(p)).filter(x=>x.b&&completo(x)).map(x=>x.b);return v.length?Math.max(...v):null}
+const brutoSinSac=()=>R.cs.filter(c=>c.col!=='desc'&&c.tipo!=='sac').reduce((a,c)=>a+(+c.imp||0),0);
+/* 1ª quincena de un mes con aumento: horas (llevadas a normales) trabajadas desde el día 1, que después se pagan como retroactivo */
+function horasRet(R,p){const G=GREMIOS[p.gremio];if(!G.trim||R.qui!=='1'||!G.trim.includes(+R.mes.slice(5))||!R.pres?.length)return null;const H=hor(p),de1=f=>f.slice(0,7)===R.mes;
+ let t=R.pres.filter(d=>de1(d.f)).reduce((a,d)=>{const o=dia(d,p);return a+o.n+(o.w%6?H.ref:0)+o.e50*1.5+o.e100*2},0);
+ const jor=(hm(H.fin)-hm(H.ini))/60+H.ref,sf=sinFichar(R),fe=Math.round(R.cs.filter(c=>c.tipo==='feriado').reduce((a,c)=>a+(+c.q||0),0)/jor);if(fe>=sf.length)t+=sf.filter(de1).length*jor;return+t.toFixed(2)}
+/* cuánto falta para llegar al valor hora acordado, por todas las horas del recibo */
+const compl=(R,p,vh,debe)=>R.cs.filter(c=>c.col==='rem'&&['basico','ex50','ex100','feriado','noct','refri','vac','lic'].includes(c.tipo)).reduce((a,c)=>a+(+c.imp||0),0)*Math.max(0,debe/vh-1);
+function controlar(R,p){delete R.sob;const G=GREMIOS[p.gremio],h=esHora(p),E=escala(p.gremio,R.mes,p.cat),j=h?1:(p.jornada||1),out=[];
+ const cs=R.cs.filter(c=>+c.imp),de=(...k)=>cs.filter(c=>k.includes(c.tipo)),S=a=>a.reduce((s,c)=>s+ +c.imp,0),rem=suma(cs,'rem'),nr=suma(cs,'nr');
+ const tol=x=>Math.max(20,Math.abs(x)*.003),add=(t,st,txt,esp,pag,dif)=>out.push({t,st,txt,esp,pag,dif:dif||0});
+ const bas=de('basico').filter(c=>c.col!=='desc'),pagBas=S(bas),hsB=bas.reduce((a,c)=>a+(+c.q||0),0),val=G.propio?valorDe(p,R.mes,R.qui):null,debe=G.propio?val?.v:E.bas,soloSac=!pagBas&&de('sac').length;
+ const aPct=G.antig?G.antig*(p.anios||0):p.antPct!=null?p.antPct/100:null,remAnt=S(de('antig').filter(c=>c.col==='rem'));
+ let baseOk=pagBas,vh=null;
+ /* básico */
+ if(soloSac)add('Sueldo','info','Este recibo es solo de aguinaldo.');
+ else if(!pagBas)add(h?'Valor hora':'Sueldo básico','rev','No encontré el sueldo básico entre los conceptos. Marcá cuál es y volvé a controlar.');
+ else if(h){vh=hsB?pagBas/hsB:null;
+  if(!vh)add('Valor hora','rev','Falta la cantidad de horas en el concepto de horas normales.');
+  else if(!debe)add('Valor hora','rev','Falta un dato para saber si está bien: cargá en el paso 1 '+(G.propio?'el valor hora que regía en la '+per(R.mes,R.qui):'tu categoría')+' para poder compararlo.',null,vh);
+  else if(vh>=debe-.5)add('Valor hora','ok','El valor hora es el que corresponde.',debe,vh);
+  else{/* la diferencia puede venir como no remunerativo */
+   const hr=S(cs.filter(c=>c.col==='rem'&&['basico','ex50','ex100','feriado','noct','refri','vac','lic'].includes(c.tipo))),fal=hr*(debe/vh-1),cub=S(de('nr').filter(c=>c.col==='nr'));
+   if(cub>=fal-tol(fal))add('Valor hora','ok',`En lo remunerativo pagan ${$$$(vh)} por hora. La diferencia por todas las horas da ${$$$(fal)} y el no remunerativo (${$$$(cub)}) la cubre.`,debe,vh);
+   else add('Valor hora','mal',`Pagan menos por hora. Por todas las horas del recibo faltan ${$$$(fal)}${cub?', y como no remunerativo solo pagaron '+$$$(cub):' y no figura como no remunerativo'}.`,debe,vh,fal-cub)}}
+ else{const otros=de('vac','lic','aus','feriado').filter(c=>c.col==='rem'),pag=pagBas+S(otros),qd=bas.length===1&&bas[0].q>1&&bas[0].q<25,inc=otros.length||qd,esp=debe?debe*j:null;
+  if(!esp)add('Sueldo básico','rev',G.propio?'Falta un dato: cargá en el paso 1 el básico que corresponde.':!p.cat?'Falta un dato: elegí la categoría en el paso 1 para compararlo con la escala.':'No tengo la escala de '+pn(R.mes)+'. Podés cargarla en la pestaña Escalas.',null,pagBas);
+  else if(pag>=esp-tol(esp))add('Sueldo básico','ok',(pag>esp+tol(esp)?'Está por encima de la escala':'Coincide con la escala')+(G.propio?'':' de '+p.cat+', '+pn(R.mes))+'.',esp,pag);
+  else if(inc)add('Sueldo básico','rev','Da menos que la escala, pero el recibo tiene días no trabajados, licencias o vacaciones. Revisá que la cantidad de días sea la correcta.',esp,pag);
+  else{let ot=!G.propio?Object.entries({...G.esc[R.mes],...(D.esc[p.gremio]?.[R.mes]?.cat||{})}).filter(x=>Math.abs(x[1]*j-pag)<5).map(x=>x[0]):[],mm=!G.propio?meses(p.gremio).find(m=>m!==R.mes&&Math.abs((escala(p.gremio,m,p.cat).bas||0)*j-pag)<5):null;
+   add('Sueldo básico','mal','Está por debajo de la escala.'+(mm?' Es el valor de '+pn(mm)+': parece que no aplicaron el aumento.':ot.length?' Es el básico de '+ot.join(' / ')+': puede ser una categoría distinta.':' Si la jornada no es completa, cambiala en el paso 1.'),esp,pag,esp-pag);baseOk=esp}}
+ if(!soloSac&&pagBas){
+ /* antigüedad */
+ const base=h?S(cs.filter(c=>c.col==='rem'&&['basico','ex50','ex100','feriado','refri','vac','lic'].includes(c.tipo))):Math.max(baseOk,0)+S(de('vac','lic','aus','feriado').filter(c=>c.col==='rem'));
+ const baseA=h?(p.gremio==='smata_fca'?S(cs.filter(c=>c.col==='rem'&&['basico','refri','ex50','ex100'].includes(c.tipo))):pagBas):base,txB=p.gremio==='smata_fca'&&h?'de las horas pagadas, sin el feriado, que ya la incluye':'del básico';
+ if(aPct>0){const esp=baseA*aPct,tx=nf.format(aPct*100)+'% '+txB+(G.antig?` (${p.anios} ${p.anios===1?'año':'años'})`:'');
+  if(!remAnt)add('Antigüedad','mal','No figura en el recibo y corresponde el '+tx+'.',esp,0,esp);
+  else if(remAnt>=esp-tol(esp))add('Antigüedad','ok','Corresponde el '+tx+'.',esp,remAnt);
+  else{const an=G.antig&&!h?remAnt/baseA/G.antig:null;add('Antigüedad','mal','Corresponde el '+tx+'.'+(an&&Math.abs(an-Math.round(an))<.03?` Están pagando ${Math.round(an)} ${Math.round(an)===1?'año':'años'}.`:'')+(baseOk!==pagBas&&!h&&remAnt>=pagBas*aPct-tol(esp)?' El porcentaje está bien; baja porque el básico está mal.':''),esp,remAnt,esp-remAnt)}}
+ else if(aPct==null&&remAnt)add('Antigüedad','info',`Equivale al ${nf.format(remAnt/baseA*100)}% ${txB}. Cargá tu porcentaje en el paso 1 para controlarla.`,null,remAnt);
+ /* presentismo */
+ const espAnt=aPct!=null?Math.max(baseA*aPct,remAnt):remAnt;
+ if(G.pres){const pr=S(de('pres').filter(c=>c.col==='rem')),esp=(p.gremio==='uom'?baseA:baseA+espAnt)*G.pres;
+  if(!pr)add('Presentismo','rev','No figura. Se pierde solo si hubo ausencias sin justificar; si no faltó, corresponde.',esp,0);
+  else if(pr>=esp-tol(esp))add('Presentismo','ok',p.gremio==='uom'?'Es el 8,33% del básico.':'Es la doceava parte (8,33%) del básico más la antigüedad.',esp,pr);
+  else add('Presentismo','mal',pr>=(p.gremio==='uom'?pagBas:pagBas+remAnt)*G.pres-tol(esp)?'El porcentaje está bien; baja porque el básico o la antigüedad están mal pagados.':'Da menos que el 8,33%.',esp,pr,esp-pr)}
+ /* no remunerativo */
+ const acu=cs.filter(c=>c.col==='nr'&&['nr','antig','pres'].includes(c.tipo)),pagN=S(acu),pagU=S(de('unica'));
+ const hayMesEsc=!G.propio&&(G.esc[R.mes]||D.esc[p.gremio]?.[R.mes]);
+ if(hayMesEsc&&E.nr){let esp;if(h)esp=E.nr*cs.reduce((a,c)=>a+(+c.q||0)*({basico:1,feriado:1,ex50:1.5,ex100:2}[c.tipo]||0),0);else esp=E.nr*j*(G.nrAdic?(1+(aPct||0))*(1+(de('pres').length?1/12:0)):1);
+  const inc=de('vac','lic','aus').length,tx=G.nrAdic?`Son ${$$$(E.nr*j)} del acuerdo más la antigüedad y el presentismo sobre esa suma.`:`Según el acuerdo${h?': '+$$$(E.nr)+' por hora':''}.`;
+  if(pagN>=esp-tol(esp))add('No remunerativo','ok',tx,esp,pagN);
+  else if(inc||h)add('No remunerativo','rev',tx+' Pagaron menos, puede ser por los días u horas liquidados.',esp,pagN);
+  else add('No remunerativo','mal',tx+(pagN?Math.abs(pagN-E.nr*j)<tol(esp)?' Pagaron solo la suma fija, sin los adicionales.':'':' No figura en el recibo; si está con otro nombre, marcalo como «No remunerativo del acuerdo».'),esp,pagN,esp-pagN)}
+ if(hayMesEsc&&E.unica){const esp=E.unica*j;if(pagU>=esp-tol(esp))add('Bono por única vez','ok','Es la cuota que marca el acuerdo.',esp,pagU);
+  else if(pagN>=(E.nr*(1+(aPct||0))*13/12+E.unica)*j-60)add('Bono por única vez','ok','Está incluido en el no remunerativo.');
+  else add('Bono por única vez','rev','El acuerdo de '+pn(R.mes)+' incluye este pago. Fijate si lo pagaron con otro nombre o en un recibo aparte.',esp,pagU)}
+ /* extras */
+ for(const[k,f,t]of[['ex50',1.5,'Horas extra al 50%'],['ex100',2,'Horas extra al 100%']]){const a=de(k).filter(c=>c.col==='rem'),q=a.reduce((s,c)=>s+(+c.q||0),0),pg=S(a);if(!pg)continue;
+  if(!q){add(t,'rev','Falta la cantidad de horas para poder controlarlas.',null,pg);continue}
+  const v=h?vh:(baseOk+espAnt)/(G.div*j);if(!v)continue;const esp=v*f*q;
+  if(pg>=esp-tol(esp))add(t,'ok',`${nf.format(q)} horas a ${$$$(pg/q)} cada una.`,esp,pg);
+  else add(t,h?'mal':'rev',`${nf.format(q)} horas. Cada una debería valer al menos ${$$$(v*f)}${h?'':` (básico más antigüedad, dividido ${G.div} horas). El divisor cambia según la empresa, consultalo`}.`,esp,pg,h?esp-pg:0)}
+ }
+ /* aumento trimestral y composición del no remunerativo */
+ if(G.trim&&val&&ultAum(p.gremio,clave(R.mes,R.qui))>val.desde)add('Aumento trimestral','rev','En la '+txK(ultAum(p.gremio,clave(R.mes,R.qui)))+' tocaba un aumento y todavía no lo cargaste. Agregalo en el paso 1, en Aumentos, porque el control está usando el valor anterior.');
+ if(G.trim&&h&&vh&&debe){const nrs=S(de('nr').filter(c=>c.col==='nr')),q=compl(R,p,vh,debe),sob=nrs-q;R.sob=sob;
+  if(nrs&&sob>1){const an=D.hist.filter(x=>x.pid===p.id&&x.sob!=null&&clave(x.mes,x.qui)<clave(R.mes,R.qui)).sort((a,b)=>clave(b.mes,b.qui).localeCompare(clave(a.mes,a.qui)))[0],ba=an&&sob<an.sob*.95;
+   add('Qué incluye el no remunerativo',ba?'rev':'info',`${$$$(q)} completan tu valor hora. Los otros ${$$$(sob)} son por otro concepto que el recibo no aclara. `+(an?(ba?'Bajó':'No bajó')+` respecto de la ${per(an.mes,an.qui)}, que fue de ${$$$(an.sob)}.`+(ba?' Preguntá por qué.':''):'Guardá los recibos y te aviso si ese resto baja.'))}}
+ /* retroactivo */
+ const mesAum=G.trim&&h&&G.trim.includes(+R.mes.slice(5)),dd1='1/'+(+R.mes.slice(5));
+ if(mesAum&&R.qui==='1'){const hr=horasRet(R,p);add('Aumento trimestral','info','El aumento rige desde el '+dd1+', pero lo pagan en la 2ª quincena con el retroactivo. En este recibo es normal que siga el valor anterior. '+(hr!=null?`Guardalo en el historial: son ${nf.format(hr)} horas (llevadas a normales) para el retroactivo.`:'Sin las fichadas no puedo calcular las horas del retroactivo.'))}
+ if(mesAum&&R.qui==='2'&&val&&val.desde===clave(R.mes,'2')){const an=vals(p).filter(x=>x.desde<val.desde).at(-1),h1=D.hist.find(x=>x.pid===p.id&&x.mes===R.mes&&x.qui==='1'&&x.ret!=null),pg=S(de('retro').filter(c=>c.col!=='desc')),t='Retroactivo del aumento';
+  if(!an)add(t,'rev','Para controlarlo cargá también el valor hora anterior, en Aumentos.',null,pg||null);
+  else if(!h1)add(t,'rev','Corresponde por lo trabajado desde el '+dd1+'. Para calcularlo, controlá y guardá primero el recibo de la 1ª quincena.',null,pg||null);
+  else{const es=(val.v-an.v)*h1.ret*(1+(aPct||0)),tx=`${nf.format(h1.ret)} horas (llevadas a normales) desde el ${dd1}, por ${$$$(val.v-an.v)} de aumento${aPct?', más la antigüedad':''}.`;
+   if(!pg)add(t,'rev',tx+' No figura con ese nombre. Puede estar dentro del no remunerativo'+(R.sob>=es?', que alcanza para cubrirlo, pero el recibo no lo aclara':'')+'. Si está con otro nombre, marcalo como «Retroactivo del aumento».',es,0);
+   else if(pg>=es*.99-20)add(t,'ok',tx,es,pg);else add(t,'rev',tx+' Pagaron menos: puede que una parte esté en el no remunerativo.',es,pg)}}
+ /* fichadas */
+ if(h&&G.hor&&R.pres?.length&&!soloSac){const o=R.pres.map(d=>({...d,...dia(d,p)})),sm=k=>+o.reduce((a,d)=>a+d[k],0).toFixed(2),qt=k=>de(k).filter(c=>c.col==='rem').reduce((a,c)=>a+(+c.q||0),0),H=hor(p),hab=o.filter(d=>d.w%6).length,vt=vh||0;
+  const cmpr=(t,es,pg,f,dud,x)=>{const d=+(es-pg).toFixed(2);if(!es&&!pg)return;if(Math.abs(d)<.1)add(t,'ok',`Coinciden con las fichadas: ${nf.format(pg)} horas.`);else if(d>0)add(t,dud?'rev':'mal',`Según las fichadas son ${nf.format(es)} horas y pagaron ${nf.format(pg)}. Faltan ${nf.format(d)}, unos ${$$$(d*vt*f)}.${x||''}`,null,null,dud?0:d*vt*f);else add(t,'info',`Pagaron ${nf.format(pg)} horas y las fichadas dan ${nf.format(es)}. Es a tu favor o falta alguna fichada.`)};
+  cmpr('Fichadas: horas normales',sm('n'),qt('basico'),1);cmpr('Fichadas: refrigerio',hab*H.ref,qt('refri'),1);
+  const du=o.filter(d=>d.tarde&&d.e50),dd=du.map(d=>fd(d.f)+' (salida '+d.s+')').join(', ');
+  cmpr('Fichadas: extras al 50%',sm('e50'),qt('ex50'),1.5,o.some(d=>d.tarde&&!R.pres.find(x=>x.f===d.f).m),dd?' Días con salida tarde: '+dd+'. Si devolviste horas o no trabajaste de más, marcalo en el paso 3.':'');cmpr('Fichadas: extras al 100%',sm('e100'),qt('ex100'),2);
+  const fuera=R.qui&&o.some(d=>{const g=+d.f.slice(8),se=g>=11&&g<=25;return se!==(R.qui==='2')});if(fuera)add('Quincena','rev','Las fechas fichadas no son de la '+per(R.mes,R.qui)+'. Revisá el mes y la quincena.');
+  else{const sf=sinFichar(R),fe=Math.round(qt('feriado')/(((hm(H.fin)-hm(H.ini))/60)+H.ref));if(sf.length){const li=sf.map(fd).join(', ');if(fe>=sf.length)add('Días sin fichar','ok',li+': '+(sf.length>1?'cubiertos':'cubierto')+' por el feriado que figura pago.');else add('Días sin fichar','rev',li+'. El recibo paga '+fe+(fe===1?' feriado':' feriados')+(de('vac','lic').length?' y además hay licencia o vacaciones':'')+'. Fijate que cada día esté pago o justificado.')}}
+  }
+ if(R.banco!=null)add('Banco de horas','info',R.banco>0?`Saldo por compensar: ${nf.format(R.banco)} horas, unos ${Math.round(R.banco*60)} minutos.`:'No quedan horas por compensar.');
+ /* mis horas */
+ const hx={n:[['basico'],'Horas normales',1],e50:[['ex50'],'Extras al 50%',1.5],e100:[['ex100'],'Extras al 100%',2]};
+ for(const k in hx)if(R.hs[k]!=null){const q=de(...hx[k][0]).filter(c=>c.col!=='nr').reduce((s,c)=>s+(+c.q||0),0),d=R.hs[k]-q,v=vh||(h?0:(baseOk+espAntG(remAnt))/(G.div*j));
+  if(Math.abs(d)<.05)add('Tus horas: '+hx[k][1].toLowerCase(),'ok',`Coinciden: ${nf.format(q)} horas.`);
+  else if(d>0)add('Tus horas: '+hx[k][1].toLowerCase(),'mal',`Anotaste ${nf.format(R.hs[k])} y pagaron ${nf.format(q)}. Faltan ${nf.format(d)} horas.`,null,null,d*v*hx[k][2]);
+  else add('Tus horas: '+hx[k][1].toLowerCase(),'info',`Anotaste ${nf.format(R.hs[k])} y pagaron ${nf.format(q)}: pagaron de más o te faltó anotar.`)}
+ function espAntG(x){return x}
+ /* aguinaldo */
+ const sac=S(de('sac').filter(c=>c.col!=='desc'));if(sac){const mj=R.tot.mejor??mejorHist(p),ms=Math.min(6,R.tot.msac??6),esp=mj?mj/2*ms/6:null;
+  if(!esp)add('Aguinaldo','rev',h?'Cargá el mejor sueldo bruto mensual del semestre, sumando las dos quincenas. Si guardás ambas en el historial, la app lo suma sola.':'Cargá el mejor sueldo bruto del semestre para controlarlo.',null,sac);
+  else if(sac>=esp-tol(esp))add('Aguinaldo','ok','Es la mitad del mejor sueldo del semestre.',esp,sac);
+  else add('Aguinaldo','rev','Da menos que la mitad del mejor sueldo del semestre. Confirmá que el mejor sueldo cargado sea correcto y que no hayan pagado una parte en otro recibo.',esp,sac)}
+ /* descuentos */
+ const otraQ=R.qui?' Fijate si lo descuentan todo junto en la otra quincena.':'';
+ const hayD=cs.some(c=>c.col==='desc');
+ if(!hayD)add('Descuentos','rev','No encontré ningún descuento. Seguramente falta leer una parte del recibo.');
+ else{const tp=TOPES[R.mes],bt=tp?Math.min(rem,sac?tp*1.5:tp):rem;
+ for(const[k,pc,t]of[['jub',.11,'Jubilación (11%)'],['pami',.03,'PAMI, Ley 19.032 (3%)']]){const pg=S(de(k)),esp=bt*pc;
+  if(!pg)add(t,'rev','No figura. Es un descuento obligatorio: si no lo hacen, después faltan aportes.'+otraQ,esp,0);
+  else if(pg>esp+tol(esp))add(t,'mal','Descuentan de más. Se calcula solo sobre lo remunerativo'+(tp&&rem>tp?', con el tope de ANSES':'')+'.',esp,pg,pg-esp);
+  else if(pg<esp-tol(esp))add(t,'rev',!tp&&rem>3e6?'Descuentan menos. Puede ser por el tope de ANSES, que no tengo cargado para este mes.':'Descuentan menos de lo que corresponde. Conviene preguntar, porque afecta los aportes.',esp,pg);
+  else add(t,'ok','Está bien calculado sobre lo remunerativo.',esp,pg)}
+ {const pg=S(de('os')),mn=bt*.03,mx=(rem+nr)*.03,full=j<1?mx/j:mx;
+  if(!pg)add('Obra social (3%)','rev','No figura entre los descuentos.'+otraQ,mx,0);
+  else if(pg>full+tol(full))add('Obra social (3%)','rev','Descuentan más del 3%. Puede ser correcto si incluye un plan superior o familiares adherentes; si no, reclamalo.',mx,pg);
+  else if(pg>mx+tol(mx))add('Obra social (3%)','rev','Es más que el 3% de lo cobrado. En jornada parcial se suele aportar como jornada completa.',mx,pg);
+  else if(pg<mn-tol(mn))add('Obra social (3%)','rev','Descuentan menos del 3%.',mn,pg);
+  else add('Obra social (3%)','ok','Está dentro del 3%'+(nr&&p.gremio==='comercio'?', contando el no remunerativo':'')+'.',mx,pg)}
+ {const pg=S(de('sind')),b=G.sindRem?rem:rem+nr,dl=G.sindRem?'lo remunerativo':'lo cobrado',pc=G.sindAf?(p.afil?G.sindAf:G.sind):p.sindPct!=null?p.sindPct/100:null;
+  if(pc!=null){const esp=b*pc;if(pg>esp+tol(esp))add('Sindicato','rev',`Descuentan ${nf.format(pg/b*100)}% y lo habitual es ${nf.format(pc*100)}%${G.sindTxt?' ('+G.sindTxt+')':''}. ${G.sindAf&&!p.afil?'¿Está afiliado? Si es así, cambialo en el paso 1. ':''}También puede variar por seccional.`,esp,pg);
+   else add('Sindicato','ok',pg?`Es el ${nf.format(pg/b*100)}% de ${dl}${G.sindTxt?'. Lo habitual: '+G.sindTxt:''}.`:'No hay descuento sindical.'+otraQ,esp,pg)}
+  else if(pg)add('Sindicato','info',`Descuentan el ${nf.format(pg/b*100)}% de ${dl}. Cargá el porcentaje de tu cuota en el paso 1 para controlarlo.`,null,pg)}
+ const g=S(de('gan'));if(g)add('Ganancias','info','El impuesto depende de tus deducciones personales y la app no lo controla.',null,g);
+ const od=de('odesc');if(od.length)add('Otros descuentos','info','Confirmá que los hayas autorizado: '+od.map(c=>c.n).join(', ')+'.',null,S(od))}
+ const ad=de('adic');if(ad.length)add('Adicionales de la empresa','info','Son propios de la empresa y no tienen escala pública: '+ad.map(c=>c.n+' '+$$$(+c.imp)).join(', ')+'.',null,S(ad));
+ const sn=de('otro');if(sn.length)add('Sin identificar','rev',sn.map(c=>c.n||'Concepto nuevo').join(', ')+'. Decime qué son en el paso 3.',null,S(sn));
+ return out}
+const ST={ok:'Bien',mal:'Diferencia',rev:'Revisar',info:'Dato'};let ult=null;
+$('#go').onclick=()=>{const p=P(),o=controlar(R,p),q=cuadra(),mal=o.filter(x=>x.st==='mal'),rev=o.filter(x=>x.st==='rev'),dif=mal.reduce((a,x)=>a+x.dif,0);ult={o,p,dif:q===true?dif:0,q};
+ const st=q!==true?'rev':mal.length?'mal':rev.length?'rev':'ok',ord={mal:0,rev:1,ok:2,info:3};
+ $('#res').innerHTML=`<div class="verd ${st}">${q==null?'<strong>Falta el neto del recibo</strong>Cargalo en el paso 3. Sin ese dato no puedo comprobar que estén todos los conceptos, y este resultado puede estar mal.':q===false?'<strong>Primero corregí la lectura</strong>Los conceptos no suman el neto del recibo, así que este resultado puede estar mal.':mal.length?`<strong>Hay ${mal.length} ${mal.length>1?'diferencias':'diferencia'} para reclamar o consultar</strong><div class="num">${$$$(dif)}</div>en contra del trabajador, aproximado y antes de descuentos.`:rev.length?`<strong>No hay errores claros, pero hay ${rev.length} ${rev.length>1?'puntos':'punto'} para revisar</strong>`:'<strong>El recibo está bien</strong>Lo que se pudo controlar coincide con lo que corresponde.'}</div>
+ <div class="card">${[...o].sort((a,b)=>ord[a.st]-ord[b.st]).map(x=>`<div class="chk"><div class="h"><b>${esc(x.t)}</b><span class="tag ${x.st}">${ST[x.st]}</span></div>${x.esp!=null||x.pag!=null?`<div class="cmp">${x.esp!=null?`<span>Corresponde <b>${$$$(x.esp)}</b></span>`:''}${x.pag!=null?`<span>En el recibo <b>${$$$(x.pag)}</b></span>`:''}</div>`:''}<p>${esc(x.txt)}</p></div>`).join('')}</div>
+ <p class="soft">Escala usada: ${esc(GREMIOS[p.gremio].fuente)}.</p>
+ <div class="row"><button class="b" id="guardar">Guardar en historial</button><button class="b s" id="nota">Armar nota de consulta</button></div><div id="notabox"></div>`;
+ $('#res').focus({preventScroll:true});$('#res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+$('#res').addEventListener('click',async e=>{const id=e.target.id;
+ if(id==='guardar'){const p=ult.p,x={id:Date.now(),pid:p.id,nombre:p.nombre,mes:R.mes,qui:R.qui||'',bas:esBas(),sob:R.sob??null,ret:horasRet(R,p),bruto:brutoSinSac(),neto:R.tot.neto??neto(R.cs),dif:ult.dif,mal:ult.q===true?ult.o.filter(a=>a.st==='mal').map(a=>a.t):[]};const y=D.hist.findIndex(h=>mismo(h,p));y>-1?D.hist[y]=x:D.hist.push(x);save();e.target.textContent='Guardado';e.target.disabled=true}
+ if(id==='nota'){const l=ult.o.filter(a=>a.st==='mal'||(a.st==='rev'&&a.esp!=null)),t=`Hola, revisé el recibo de ${R.qui?'la ':''}${per(R.mes,R.qui)} y quería consultar ${l.length===1?'este punto':'estos puntos'}:\n\n`+(l.map(a=>`- ${a.t}: en el recibo figura ${$$$(a.pag||0)}${a.esp!=null?' y según mi cálculo corresponde '+$$$(a.esp):''}.${a.esp==null?' '+a.txt:''}`).join('\n')||'- (No hay diferencias para consultar)')+`\n\n¿Me pueden explicar cómo se liquidó? Si hay un error, les pido que lo corrijan en la próxima liquidación.\n\nGracias.`;
+  $('#notabox').innerHTML='<h3>Nota para Recursos Humanos o el delegado</h3><textarea id="nt" aria-label="Nota de consulta"></textarea><div class="row" style="margin-top:8px"><button class="b" id="copiar">Copiar</button></div>';$('#nt').value=t}
+ if(id==='copiar'){try{await navigator.clipboard.writeText($('#nt').value)}catch(_){$('#nt').select();document.execCommand('copy')}e.target.textContent='Copiado'}});
+/* ================= HISTORIAL ================= */
+function pintarHist(){const h=[...D.hist].sort((a,b)=>b.mes.localeCompare(a.mes)||(b.qui||'').localeCompare(a.qui||'')||b.id-a.id);
+ $('#tab-hist').innerHTML='<div class="card"><h2>Recibos guardados</h2>'+(h.length?h.map(x=>`<div class="chk"><div class="h"><b>${esc(D.perfiles.find(p=>p.id===x.pid)?.nombre||x.nombre)} · ${per(x.mes,x.qui)}</b><span class="tag ${x.dif>0?'mal':'ok'}">${x.dif>0?'Diferencia':'Sin diferencias'}</span></div><div class="cmp"><span>Bruto <b>${$$$(x.bruto)}</b></span><span>Neto <b>${$$$(x.neto)}</b></span></div>${x.dif>0?`<p>Faltan aprox. ${$$$(x.dif)}: ${esc(x.mal.join(', '))}.</p>`:''}<button class="b d" style="margin-top:8px" data-hd="${x.id}">Borrar</button></div>`).join(''):'<p class="soft">Cuando guardes un control aparece acá. También se usa para calcular el aguinaldo con el mejor sueldo del semestre. Si cobrás por quincena, guardá las dos y la app las suma.</p>')+'</div><div class="card"><h2>Copia de seguridad</h2><p class="soft">Lo que cargás queda solo en este navegador. Guardá una copia para no perderlo o para pasarlo a otro dispositivo. El archivo tiene tus sueldos, cuidalo.</p><div class="row"><button class="b" id="bk">Guardar copia</button><label class="b s" style="display:inline-flex;align-items:center;cursor:pointer;font-size:16px">Recuperar copia<input type="file" id="bki" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0"></label></div><div id="bkm" aria-live="polite"></div></div>'}
+/* valida un archivo de copia antes de usarlo */
+function validar(d){const id=x=>/^[\w-]{1,40}$/.test(x),nn=x=>x==null||typeof x==='number'&&isFinite(x),me=x=>/^\d{4}-\d{2}$/.test(x);
+ if(!d||!Array.isArray(d.perfiles)||!d.perfiles.length||!Array.isArray(d.hist))return null;
+ if(!d.perfiles.every(p=>id(p.id)&&GREMIOS[p.gremio]&&[p.anios,p.antPct,p.sindPct,p.jornada].every(nn)&&(p.valores||[]).every(v=>/^\d{4}-\d{2}-\d$/.test(v.desde)&&typeof v.v==='number')))return null;
+ if(!d.hist.every(h=>typeof h.id==='number'&&id(h.pid)&&me(h.mes)&&['','1','2',undefined].includes(h.qui)&&[h.bruto,h.neto,h.dif,h.sob,h.ret].every(nn)&&Array.isArray(h.mal)))return null;
+ for(const g in d.esc||{})if(!GREMIOS[g]||!Object.entries(d.esc[g]).every(([m,x])=>me(m)&&x&&nn(x.nr)&&nn(x.unica)&&Object.values(x.cat||{}).every(nn)))return null;
+ return{perfiles:d.perfiles,sel:d.perfiles.some(p=>p.id===d.sel)?d.sel:d.perfiles[0].id,apr:d.apr||{},hist:d.hist,esc:d.esc||{}}}
+$('#tab-hist').addEventListener('change',async e=>{if(e.target.id!=='bki'||!e.target.files[0])return;let d=null;try{d=validar(JSON.parse(await e.target.files[0].text()))}catch(_){}
+ if(!d){$('#bkm').innerHTML='<div class="msg mal">Ese archivo no es una copia de esta app.</div>';return}
+ if(!confirm('Se reemplaza lo que hay en este dispositivo por la copia ('+d.perfiles.length+' personas, '+d.hist.length+' recibos). ¿Seguir?'))return;Object.assign(D,migrar(d));save();R=null;$('#lect').classList.add('hidden');$('#res').innerHTML='';pintarPerfil();pintarHist();$('#bkm').innerHTML='<div class="msg ok">Copia recuperada.</div>'});
+$('#tab-hist').addEventListener('click',async e=>{if(e.target.id==='bk'){const f=new File([JSON.stringify(D)],'control-recibo-copia.json',{type:'application/json'});
+  if(/iPhone|iPad|Android/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(x){if(x.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);$('#bkm').innerHTML='<div class="msg ok">Copia descargada.</div>';return}
+ const i=e.target.dataset.hd;if(i&&confirm('¿Borrar este control?')){D.hist=D.hist.filter(x=>x.id!=i);save();pintarHist()}});
+/* ================= ESCALAS ================= */
+let eg='comercio',em=null;
+function pintarEsc(){const G=GREMIOS[eg],ms=meses(eg);if(!ms.includes(em))em=ms.at(-1);const cats=Object.keys(Object.values(G.esc)[0]||{}),x=D.esc[eg]?.[em],nrCat=!!G.nrCat;
+ $('#tab-esc').innerHTML=`<div class="card"><h2>Escalas por gremio</h2><div class="g"><label>Gremio<select id="eg">${Object.entries(GREMIOS).filter(([,g])=>!g.propio).map(([k,g])=>`<option value="${k}"${k===eg?' selected':''}>${esc(g.n)}</option>`).join('')}</select></label><label>Mes<select id="em">${ms.map(m=>`<option value="${m}"${m===em?' selected':''}>${pn(m)}</option>`).join('')}</select></label></div>
+ <p class="soft" style="margin-top:12px">${x?'Escala cargada por vos en este dispositivo.':'Fuente: '+esc(G.fuente)+'.'} Podés corregir cualquier valor.</p>
+ <div class="g" style="margin-bottom:12px">${nrCat&&!x?'':`<label>Suma no remunerativa<input class="m" inputmode="decimal" data-e="nr" value="${n2(escala(eg,em,'').nr)}"></label><label>Bono por única vez<input class="m" inputmode="decimal" data-e="unica" value="${n2(escala(eg,em,'').unica)}"></label>`}</div>
+ <table><thead><tr><th>Categoría</th><th>Básico</th></tr></thead><tbody>${cats.map(c=>`<tr><td>${esc(c)}</td><td><input class="m" inputmode="decimal" aria-label="Básico ${esc(c)}" data-ec="${esc(c)}" value="${n2(escala(eg,em,c).bas)}"></td></tr>`).join('')}</tbody></table>${x?'<div style="margin-top:12px"><button class="b d" id="ereset">'+(G.esc[em]?'Volver a los valores originales':'Borrar este mes')+'</button></div>':''}</div>
+ <div class="card"><h2>Agregar un mes nuevo</h2><p class="soft">Cuando salga un aumento, poné el porcentaje y la app calcula todas las categorías a partir de ${pn(ms.at(-1))}. Después compará con la escala oficial.</p><div class="g"><label>Mes<input type="month" id="nm"></label><label>Aumento %<input class="m" id="np" inputmode="decimal" value="0"></label><label>Suma fija que pasa al básico<input class="m" id="ns" inputmode="decimal" value="0"></label><label>No remunerativo del mes<input class="m" id="nn" inputmode="decimal" value="${n2(escala(eg,ms.at(-1),'').nr)}"></label></div><button class="b" id="nadd" style="margin-top:12px">Agregar mes</button><div id="emsg" aria-live="polite"></div></div>`}
+function propia(){const o=D.esc[eg]??={},G=GREMIOS[eg];if(!o[em])o[em]={cat:{...G.esc[em]},nr:G.nr[em]??0,unica:G.unica?.[em]??0};return o[em]}
+$('#tab-esc').addEventListener('change',e=>{const t=e.target;if(t.id==='eg'){eg=t.value;em=null;pintarEsc()}else if(t.id==='em'){em=t.value;pintarEsc()}else if(t.dataset.e){propia()[t.dataset.e]=num(t.value)||0;save();pintarEsc()}else if(t.dataset.ec){const v=num(t.value);if(v){propia().cat[t.dataset.ec]=v;save()}pintarEsc()}});
+$('#tab-esc').addEventListener('click',e=>{if(e.target.id==='ereset'){delete D.esc[eg][em];save();pintarEsc()}
+ if(e.target.id==='nadd'){const m=$('#nm').value,k=1+(num($('#np').value)||0)/100,s=num($('#ns').value)||0,ms=meses(eg),l=ms.at(-1);if(!m){$('#emsg').innerHTML='<div class="msg rev">Elegí el mes.</div>';return}if(ms.includes(m)){$('#emsg').innerHTML='<div class="msg rev">Ese mes ya está cargado. Elegilo arriba para corregirlo.</div>';return}
+  const cat={};for(const c of Object.keys(Object.values(GREMIOS[eg].esc)[0])){const b=escala(eg,l,c).bas;cat[c]=+(b*k+s).toFixed(2)}(D.esc[eg]??={})[m]={cat,nr:num($('#nn').value)||0,unica:0};em=m;save();pintarEsc();$('#tab-esc').scrollIntoView()}});
+/* ================= INICIO ================= */
+$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));for(const t of['control','hist','esc'])$('#tab-'+t).classList.toggle('hidden',t!==b.dataset.tab);if(b.dataset.tab==='hist')pintarHist();if(b.dataset.tab==='esc')pintarEsc();if(b.dataset.tab==='control'&&R)pintarLectura()});
+pintarPerfil();
+</script>
+</body>
+</html>
